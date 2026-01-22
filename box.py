@@ -365,8 +365,10 @@ class Intersection:
         return any(self._colinear(edge, candidate) for candidate in part.Shape.Edges)
 
     def _colinear(self, edge_a: Part.Edge, edge_b: Part.Edge) -> bool:
+        # Some OCC edges (e.g. seam/degenerated edges on cylinders/holes) may have <2 vertices.
+        # They are not usable for a colinearity test → just treat them as non-colinear.
         if len(edge_a.Vertexes) < 2 or len(edge_b.Vertexes) < 2:
-            fail("Edges missing vertex data for colinearity test", IntersectionError)
+            return False
         p1a, p1b = edge_a.Vertexes[0].Point, edge_a.Vertexes[1].Point
         p2a, p2b = edge_b.Vertexes[0].Point, edge_b.Vertexes[1].Point
         if (p1b - p1a).Length < GEOM_EPS or (p2b - p2a).Length < GEOM_EPS:
